@@ -1,0 +1,82 @@
+table fact_deliveries
+
+	column delivery_id
+		dataType: int64
+		sourceColumn: delivery_id
+		summarizeBy: none
+		isKey
+
+	column order_id
+		dataType: int64
+		sourceColumn: order_id
+		summarizeBy: none
+
+	column item_id
+		dataType: int64
+		sourceColumn: item_id
+		summarizeBy: none
+
+	column supplier_id
+		dataType: int64
+		sourceColumn: supplier_id
+		summarizeBy: none
+
+	column department_id
+		dataType: int64
+		sourceColumn: department_id
+		summarizeBy: none
+
+	column material_id
+		dataType: int64
+		sourceColumn: material_id
+		summarizeBy: none
+
+	column delivery_date
+		dataType: dateTime
+		sourceColumn: delivery_date
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column due_date
+		dataType: dateTime
+		sourceColumn: due_date
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column quantity
+		dataType: double
+		sourceColumn: quantity
+		summarizeBy: none
+
+	column received_value
+		dataType: double
+		sourceColumn: received_value
+		summarizeBy: none
+
+	column on_time
+		dataType: boolean
+		sourceColumn: on_time
+		summarizeBy: none
+
+	column delay_days
+		dataType: int64
+		sourceColumn: delay_days
+		summarizeBy: none
+
+	column received_ticks
+		dataType: int64
+		sourceColumn: received_ticks
+		summarizeBy: none
+		isHidden
+
+	column quantity_milli
+		dataType: int64
+		sourceColumn: quantity_milli
+		summarizeBy: none
+		isHidden
+
+	partition fact_deliveries = m
+		mode: import
+		source = LoadCsv("fact_deliveries", {{"delivery_id", "whole"}, {"order_id", "whole"}, {"item_id", "whole"}, {"supplier_id", "whole"}, {"department_id", "whole"}, {"material_id", "whole"}, {"delivery_date", "date"}, {"due_date", "date"}, {"quantity", "number"}, {"received_value", "number"}, {"on_time", "logical"}, {"delay_days", "whole"}, {"received_ticks", "whole"}, {"quantity_milli", "whole"}})
+
+	annotation PBI_ResultType = Table

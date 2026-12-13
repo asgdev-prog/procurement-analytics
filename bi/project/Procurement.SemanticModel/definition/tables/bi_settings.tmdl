@@ -1,0 +1,9 @@
+table bi_settings
+	column on_time_target
+		dataType: double
+		sourceColumn: on_time_target
+		summarizeBy: none
+
+	partition bi_settings = m
+		mode: import
+		source = #table(type table [on_time_target = number], {{0.95}})

@@ -1,0 +1,232 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "96933a44d329b4588c3c",
+  "position": {
+    "x": 450,
+    "y": 509,
+    "width": 966,
+    "height": 234,
+    "z": 15000,
+    "tabOrder": 15000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_order_lines"
+                    }
+                  },
+                  "Property": "item_id"
+                }
+              },
+              "queryRef": "fact_order_lines.item_id",
+              "nativeQueryRef": "Позиция",
+              "displayName": "Позиция"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_materials"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "dim_materials.name",
+              "nativeQueryRef": "Материал",
+              "displayName": "Материал"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_suppliers"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "dim_suppliers.name",
+              "nativeQueryRef": "Поставщик",
+              "displayName": "Поставщик"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Reference Amount"
+                }
+              },
+              "queryRef": "_Measures.Reference Amount",
+              "nativeQueryRef": "Стоимость по ориентиру",
+              "displayName": "Стоимость по ориентиру"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Purchase Price Variance"
+                }
+              },
+              "queryRef": "_Measures.Purchase Price Variance",
+              "nativeQueryRef": "PPV",
+              "displayName": "PPV"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Absolute Line PPV"
+                }
+              },
+              "queryRef": "_Measures.Total Absolute Line PPV",
+              "nativeQueryRef": "Сумма |PPV|",
+              "displayName": "Сумма |PPV|"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Weighted Reference Deviation"
+                }
+              },
+              "queryRef": "_Measures.Weighted Reference Deviation",
+              "nativeQueryRef": "Отклонение %",
+              "displayName": "Отклонение %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Price Anomaly Count"
+                }
+              },
+              "queryRef": "_Measures.Price Anomaly Count",
+              "nativeQueryRef": "Аномалии",
+              "displayName": "Аномалии"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Total Absolute Line PPV"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Позиции с наибольшим отклонением'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

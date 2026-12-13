@@ -1,0 +1,158 @@
+table fact_order_lines
+
+	column item_id
+		dataType: int64
+		sourceColumn: item_id
+		summarizeBy: none
+		isKey
+
+	column order_id
+		dataType: int64
+		sourceColumn: order_id
+		summarizeBy: none
+
+	column supplier_id
+		dataType: int64
+		sourceColumn: supplier_id
+		summarizeBy: none
+
+	column department_id
+		dataType: int64
+		sourceColumn: department_id
+		summarizeBy: none
+
+	column material_id
+		dataType: int64
+		sourceColumn: material_id
+		summarizeBy: none
+
+	column order_date
+		dataType: dateTime
+		sourceColumn: order_date
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column due_date
+		dataType: dateTime
+		sourceColumn: due_date
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column status
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	column quantity
+		dataType: double
+		sourceColumn: quantity
+		summarizeBy: none
+
+	column unit_price
+		dataType: double
+		sourceColumn: unit_price
+		summarizeBy: none
+
+	column ordered_value
+		dataType: double
+		sourceColumn: ordered_value
+		summarizeBy: none
+
+	column is_price_anomaly
+		dataType: boolean
+		sourceColumn: is_price_anomaly
+		summarizeBy: none
+
+	column reference_price
+		dataType: double
+		sourceColumn: reference_price
+		summarizeBy: none
+
+	column reference_effective_date
+		dataType: dateTime
+		sourceColumn: reference_effective_date
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column reference_value
+		dataType: double
+		sourceColumn: reference_value
+		summarizeBy: none
+
+	column ppv
+		dataType: double
+		sourceColumn: ppv
+		summarizeBy: none
+
+	column indicative_reserve
+		dataType: double
+		sourceColumn: indicative_reserve
+		summarizeBy: none
+
+	column reference_deviation
+		dataType: double
+		sourceColumn: reference_deviation
+		summarizeBy: none
+
+	column deviation_band
+		dataType: string
+		sourceColumn: deviation_band
+		summarizeBy: none
+		sortByColumn: deviation_band_key
+
+	column deviation_band_key
+		dataType: int64
+		sourceColumn: deviation_band_key
+		summarizeBy: none
+		isHidden
+
+	column eligible_due_line
+		dataType: boolean
+		sourceColumn: eligible_due_line
+		summarizeBy: none
+
+	column fulfilled_on_time
+		dataType: boolean
+		sourceColumn: fulfilled_on_time
+		summarizeBy: none
+
+	column fulfillment_ratio
+		dataType: double
+		sourceColumn: fulfillment_ratio
+		summarizeBy: none
+
+	column ordered_ticks
+		dataType: int64
+		sourceColumn: ordered_ticks
+		summarizeBy: none
+		isHidden
+
+	column reference_ticks
+		dataType: int64
+		sourceColumn: reference_ticks
+		summarizeBy: none
+		isHidden
+
+	column ppv_ticks
+		dataType: int64
+		sourceColumn: ppv_ticks
+		summarizeBy: none
+		isHidden
+
+	column reserve_ticks
+		dataType: int64
+		sourceColumn: reserve_ticks
+		summarizeBy: none
+		isHidden
+
+	column quantity_milli
+		dataType: int64
+		sourceColumn: quantity_milli
+		summarizeBy: none
+		isHidden
+
+	partition fact_order_lines = m
+		mode: import
+		source = LoadCsv("fact_order_lines", {{"item_id", "whole"}, {"order_id", "whole"}, {"supplier_id", "whole"}, {"department_id", "whole"}, {"material_id", "whole"}, {"order_date", "date"}, {"due_date", "date"}, {"status", "text"}, {"quantity", "number"}, {"unit_price", "number"}, {"ordered_value", "number"}, {"is_price_anomaly", "logical"}, {"reference_price", "number"}, {"reference_effective_date", "date"}, {"reference_value", "number"}, {"ppv", "number"}, {"indicative_reserve", "number"}, {"reference_deviation", "number"}, {"deviation_band", "text"}, {"deviation_band_key", "whole"}, {"eligible_due_line", "logical"}, {"fulfilled_on_time", "logical"}, {"fulfillment_ratio", "number"}, {"ordered_ticks", "whole"}, {"reference_ticks", "whole"}, {"ppv_ticks", "whole"}, {"reserve_ticks", "whole"}, {"quantity_milli", "whole"}})
+
+	annotation PBI_ResultType = Table

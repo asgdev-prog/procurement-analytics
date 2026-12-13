@@ -1,0 +1,28 @@
+table dim_materials
+
+	column material_id
+		dataType: int64
+		sourceColumn: material_id
+		summarizeBy: none
+		isKey
+
+	column category_id
+		dataType: int64
+		sourceColumn: category_id
+		summarizeBy: none
+
+	column name
+		dataType: string
+		sourceColumn: name
+		summarizeBy: none
+
+	column unit_code
+		dataType: string
+		sourceColumn: unit_code
+		summarizeBy: none
+
+	partition dim_materials = m
+		mode: import
+		source = LoadCsv("dim_materials", {{"material_id", "whole"}, {"category_id", "whole"}, {"name", "text"}, {"unit_code", "text"}})
+
+	annotation PBI_ResultType = Table

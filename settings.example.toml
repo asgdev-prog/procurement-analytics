@@ -1,0 +1,44 @@
+[quality]
+price_min_ratio = 0.30
+price_max_ratio = 2.50
+
+[publication]
+min_active_order_coverage = 0.50
+max_rejected = 0.05
+min_total_retained = 0.50
+
+[publication.min_rows]
+units = 1
+suppliers = 1
+categories = 1
+departments = 1
+materials = 1
+price_history = 1
+purchase_orders = 1
+order_items = 1
+
+[publication.max_entity_rejected]
+purchase_orders = 0.10
+order_items = 0.10
+deliveries = 0.10
+budgets = 0.10
+
+[publication.min_retained]
+materials = 0.50
+purchase_orders = 0.50
+order_items = 0.50
+deliveries = 0.50
+
+[analytics]
+abc_a = 0.80
+abc_b = 0.95
+xyz_x = 0.50
+xyz_y = 1.00
+xyz_min_months = 6
+score_min_observations = 5
+
+[analytics.score_weights]
+party = 0.25
+line = 0.30
+fulfillment = 0.30
+price = 0.15

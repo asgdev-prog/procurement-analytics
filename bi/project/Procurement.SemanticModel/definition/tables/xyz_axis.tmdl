@@ -1,0 +1,9 @@
+table xyz_axis
+	column class_key
+		dataType: string
+		sourceColumn: class_key
+		summarizeBy: none
+
+	partition xyz_axis = m
+		mode: import
+		source = #table(type table [class_key = text], {{"X"}, {"Y"}, {"Z"}})

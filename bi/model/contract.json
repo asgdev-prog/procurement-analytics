@@ -1,0 +1,348 @@
+{
+  "tables": {
+    "dim_calendar": {
+      "key": [
+        "date_key"
+      ],
+      "columns": {
+        "date_key": "date",
+        "month_start": "date",
+        "year": "whole",
+        "quarter": "whole",
+        "month_number": "whole",
+        "iso_weekday": "whole",
+        "year_month": "text",
+        "year_month_key": "whole"
+      }
+    },
+    "dim_suppliers": {
+      "key": [
+        "supplier_id"
+      ],
+      "columns": {
+        "supplier_id": "whole",
+        "name": "text",
+        "lead_days": "whole"
+      }
+    },
+    "dim_categories": {
+      "key": [
+        "category_id"
+      ],
+      "columns": {
+        "category_id": "whole",
+        "name": "text"
+      }
+    },
+    "dim_materials": {
+      "key": [
+        "material_id"
+      ],
+      "columns": {
+        "material_id": "whole",
+        "category_id": "whole",
+        "name": "text",
+        "unit_code": "text"
+      }
+    },
+    "dim_departments": {
+      "key": [
+        "department_id"
+      ],
+      "columns": {
+        "department_id": "whole",
+        "name": "text"
+      }
+    },
+    "dim_units": {
+      "key": [
+        "unit_code"
+      ],
+      "columns": {
+        "unit_code": "text",
+        "name": "text"
+      }
+    },
+    "fact_orders": {
+      "key": [
+        "order_id"
+      ],
+      "columns": {
+        "order_id": "whole",
+        "supplier_id": "whole",
+        "department_id": "whole",
+        "order_date": "date",
+        "due_date": "date",
+        "status": "text"
+      }
+    },
+    "fact_order_lines": {
+      "key": [
+        "item_id"
+      ],
+      "columns": {
+        "item_id": "whole",
+        "order_id": "whole",
+        "supplier_id": "whole",
+        "department_id": "whole",
+        "material_id": "whole",
+        "order_date": "date",
+        "due_date": "date",
+        "status": "text",
+        "quantity": "number",
+        "unit_price": "number",
+        "ordered_value": "number",
+        "is_price_anomaly": "logical",
+        "reference_price": "number",
+        "reference_effective_date": "date",
+        "reference_value": "number",
+        "ppv": "number",
+        "indicative_reserve": "number",
+        "reference_deviation": "number",
+        "deviation_band": "text",
+        "deviation_band_key": "whole",
+        "eligible_due_line": "logical",
+        "fulfilled_on_time": "logical",
+        "fulfillment_ratio": "number",
+        "ordered_ticks": "whole",
+        "reference_ticks": "whole",
+        "ppv_ticks": "whole",
+        "reserve_ticks": "whole",
+        "quantity_milli": "whole"
+      }
+    },
+    "fact_deliveries": {
+      "key": [
+        "delivery_id"
+      ],
+      "columns": {
+        "delivery_id": "whole",
+        "order_id": "whole",
+        "item_id": "whole",
+        "supplier_id": "whole",
+        "department_id": "whole",
+        "material_id": "whole",
+        "delivery_date": "date",
+        "due_date": "date",
+        "quantity": "number",
+        "received_value": "number",
+        "on_time": "logical",
+        "delay_days": "whole",
+        "received_ticks": "whole",
+        "quantity_milli": "whole"
+      }
+    },
+    "fact_budgets": {
+      "key": [
+        "department_id",
+        "month"
+      ],
+      "columns": {
+        "department_id": "whole",
+        "month": "date",
+        "plan_value": "number",
+        "budget_ticks": "whole"
+      }
+    },
+    "agg_material_portfolio": {
+      "key": [
+        "material_id"
+      ],
+      "columns": {
+        "material_id": "whole",
+        "name": "text",
+        "ordered_value": "number",
+        "spend_share": "number",
+        "cumulative_share": "number",
+        "preceding_share": "number",
+        "unit_code": "text",
+        "observation_months": "whole",
+        "purchased_months": "whole",
+        "mean_quantity": "number",
+        "stddev_quantity": "number",
+        "coefficient_of_variation": "number",
+        "abc": "text",
+        "xyz": "text",
+        "xyz_exclusion": "text",
+        "abc_xyz": "text",
+        "abc_position": "whole",
+        "ordered_ticks": "whole"
+      }
+    },
+    "agg_supplier_scorecard": {
+      "key": [
+        "supplier_id"
+      ],
+      "columns": {
+        "supplier_id": "whole",
+        "name": "text",
+        "as_of": "date",
+        "order_count": "whole",
+        "receipt_count": "whole",
+        "due_line_count": "whole",
+        "priced_lines": "whole",
+        "ordered_value": "number",
+        "received_value": "number",
+        "spend_share": "number",
+        "on_time_rate": "number",
+        "full_on_time_rate": "number",
+        "mean_delay_days": "number",
+        "median_delay_days": "number",
+        "fulfillment_rate": "number",
+        "weighted_reference_deviation": "number",
+        "party_score": "number",
+        "line_score": "number",
+        "fulfillment_score": "number",
+        "price_score": "number",
+        "score": "number",
+        "criteria_used": "whole",
+        "ordered_ticks": "whole",
+        "received_ticks": "whole"
+      }
+    },
+    "dim_audit_runs": {
+      "key": [
+        "run_id"
+      ],
+      "columns": {
+        "run_id": "text",
+        "started_at": "datetime",
+        "finished_at": "datetime",
+        "status": "text",
+        "input_count": "whole",
+        "accepted_count": "whole",
+        "rejected_count": "whole",
+        "duplicate_count": "whole",
+        "publication_state": "text",
+        "is_current": "logical"
+      }
+    },
+    "agg_quality_events": {
+      "key": [
+        "run_id",
+        "entity",
+        "severity",
+        "code"
+      ],
+      "columns": {
+        "run_id": "text",
+        "entity": "text",
+        "severity": "text",
+        "code": "text",
+        "event_count": "whole"
+      }
+    },
+    "dim_snapshot": {
+      "key": [
+        "snapshot_id"
+      ],
+      "columns": {
+        "snapshot_id": "text",
+        "run_id": "text",
+        "source_sha256": "text",
+        "published_at": "datetime",
+        "observed_start": "date",
+        "observed_end": "date",
+        "export_start": "date",
+        "export_end": "date",
+        "classification_start": "date",
+        "classification_end": "date",
+        "score_as_of": "date",
+        "export_scope": "text"
+      }
+    }
+  },
+  "relationships": [
+    [
+      "dim_materials.category_id",
+      "dim_categories.category_id"
+    ],
+    [
+      "dim_materials.unit_code",
+      "dim_units.unit_code"
+    ],
+    [
+      "fact_orders.supplier_id",
+      "dim_suppliers.supplier_id"
+    ],
+    [
+      "fact_orders.department_id",
+      "dim_departments.department_id"
+    ],
+    [
+      "fact_order_lines.supplier_id",
+      "dim_suppliers.supplier_id"
+    ],
+    [
+      "fact_order_lines.department_id",
+      "dim_departments.department_id"
+    ],
+    [
+      "fact_deliveries.supplier_id",
+      "dim_suppliers.supplier_id"
+    ],
+    [
+      "fact_deliveries.department_id",
+      "dim_departments.department_id"
+    ],
+    [
+      "fact_order_lines.material_id",
+      "dim_materials.material_id"
+    ],
+    [
+      "fact_deliveries.material_id",
+      "dim_materials.material_id"
+    ],
+    [
+      "fact_orders.order_date",
+      "dim_calendar.date_key"
+    ],
+    [
+      "fact_order_lines.order_date",
+      "dim_calendar.date_key"
+    ],
+    [
+      "fact_deliveries.delivery_date",
+      "dim_calendar.date_key"
+    ],
+    [
+      "fact_budgets.month",
+      "dim_calendar.date_key"
+    ],
+    [
+      "fact_budgets.department_id",
+      "dim_departments.department_id"
+    ],
+    [
+      "fact_orders.due_date",
+      "dim_calendar.date_key",
+      false
+    ],
+    [
+      "fact_order_lines.due_date",
+      "dim_calendar.date_key",
+      false
+    ],
+    [
+      "fact_deliveries.due_date",
+      "dim_calendar.date_key",
+      false
+    ],
+    [
+      "agg_material_portfolio.material_id",
+      "dim_materials.material_id"
+    ],
+    [
+      "agg_supplier_scorecard.supplier_id",
+      "dim_suppliers.supplier_id"
+    ],
+    [
+      "agg_quality_events.run_id",
+      "dim_audit_runs.run_id"
+    ]
+  ],
+  "sort": {
+    "dim_calendar.year_month": "year_month_key",
+    "fact_order_lines.deviation_band": "deviation_band_key"
+  }
+}

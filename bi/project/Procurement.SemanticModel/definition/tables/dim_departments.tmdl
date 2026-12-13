@@ -1,0 +1,18 @@
+table dim_departments
+
+	column department_id
+		dataType: int64
+		sourceColumn: department_id
+		summarizeBy: none
+		isKey
+
+	column name
+		dataType: string
+		sourceColumn: name
+		summarizeBy: none
+
+	partition dim_departments = m
+		mode: import
+		source = LoadCsv("dim_departments", {{"department_id", "whole"}, {"name", "text"}})
+
+	annotation PBI_ResultType = Table

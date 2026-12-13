@@ -1,0 +1,99 @@
+table agg_material_portfolio
+
+	column material_id
+		dataType: int64
+		sourceColumn: material_id
+		summarizeBy: none
+		isKey
+
+	column name
+		dataType: string
+		sourceColumn: name
+		summarizeBy: none
+
+	column ordered_value
+		dataType: double
+		sourceColumn: ordered_value
+		summarizeBy: none
+
+	column spend_share
+		dataType: double
+		sourceColumn: spend_share
+		summarizeBy: none
+
+	column cumulative_share
+		dataType: double
+		sourceColumn: cumulative_share
+		summarizeBy: none
+
+	column preceding_share
+		dataType: double
+		sourceColumn: preceding_share
+		summarizeBy: none
+
+	column unit_code
+		dataType: string
+		sourceColumn: unit_code
+		summarizeBy: none
+
+	column observation_months
+		dataType: int64
+		sourceColumn: observation_months
+		summarizeBy: none
+
+	column purchased_months
+		dataType: int64
+		sourceColumn: purchased_months
+		summarizeBy: none
+
+	column mean_quantity
+		dataType: double
+		sourceColumn: mean_quantity
+		summarizeBy: none
+
+	column stddev_quantity
+		dataType: double
+		sourceColumn: stddev_quantity
+		summarizeBy: none
+
+	column coefficient_of_variation
+		dataType: double
+		sourceColumn: coefficient_of_variation
+		summarizeBy: none
+
+	column abc
+		dataType: string
+		sourceColumn: abc
+		summarizeBy: none
+
+	column xyz
+		dataType: string
+		sourceColumn: xyz
+		summarizeBy: none
+
+	column xyz_exclusion
+		dataType: string
+		sourceColumn: xyz_exclusion
+		summarizeBy: none
+
+	column abc_xyz
+		dataType: string
+		sourceColumn: abc_xyz
+		summarizeBy: none
+
+	column abc_position
+		dataType: int64
+		sourceColumn: abc_position
+		summarizeBy: none
+
+	column ordered_ticks
+		dataType: int64
+		sourceColumn: ordered_ticks
+		summarizeBy: none
+		isHidden
+
+	partition agg_material_portfolio = m
+		mode: import
+		source = LoadCsv("agg_material_portfolio", {{"material_id", "whole"}, {"name", "text"}, {"ordered_value", "number"}, {"spend_share", "number"}, {"cumulative_share", "number"}, {"preceding_share", "number"}, {"unit_code", "text"}, {"observation_months", "whole"}, {"purchased_months", "whole"}, {"mean_quantity", "number"}, {"stddev_quantity", "number"}, {"coefficient_of_variation", "number"}, {"abc", "text"}, {"xyz", "text"}, {"xyz_exclusion", "text"}, {"abc_xyz", "text"}, {"abc_position", "whole"}, {"ordered_ticks", "whole"}})
+
+	annotation PBI_ResultType = Table
