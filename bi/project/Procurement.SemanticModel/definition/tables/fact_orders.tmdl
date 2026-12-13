@@ -1,0 +1,40 @@
+table fact_orders
+
+	column order_id
+		dataType: int64
+		sourceColumn: order_id
+		summarizeBy: none
+		isKey
+
+	column supplier_id
+		dataType: int64
+		sourceColumn: supplier_id
+		summarizeBy: none
+
+	column department_id
+		dataType: int64
+		sourceColumn: department_id
+		summarizeBy: none
+
+	column order_date
+		dataType: dateTime
+		sourceColumn: order_date
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column due_date
+		dataType: dateTime
+		sourceColumn: due_date
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column status
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	partition fact_orders = m
+		mode: import
+		source = LoadCsv("fact_orders", {{"order_id", "whole"}, {"supplier_id", "whole"}, {"department_id", "whole"}, {"order_date", "date"}, {"due_date", "date"}, {"status", "text"}})
+
+	annotation PBI_ResultType = Table

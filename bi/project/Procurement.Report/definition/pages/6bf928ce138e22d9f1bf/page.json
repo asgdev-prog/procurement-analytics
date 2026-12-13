@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "6bf928ce138e22d9f1bf",
+  "displayName": "Поставщики",
+  "displayOption": "FitToPage",
+  "height": 810,
+  "width": 1440
+}

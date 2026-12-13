@@ -1,0 +1,149 @@
+relationship 9df5ace7-d5e7-5f8d-b12a-2f110f147b73
+	fromColumn: dim_materials.category_id
+	toColumn: dim_categories.category_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship c119daa8-cc4e-50c8-8d90-d23ab00e4c70
+	fromColumn: dim_materials.unit_code
+	toColumn: dim_units.unit_code
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship bf963ba1-621f-57d3-ae0b-d9fd55268605
+	fromColumn: fact_orders.supplier_id
+	toColumn: dim_suppliers.supplier_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship a534cf73-6a43-52db-b1f9-d6fddcb12e47
+	fromColumn: fact_orders.department_id
+	toColumn: dim_departments.department_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship d9ef5842-69e2-5be3-b6f0-c1890df3e3a0
+	fromColumn: fact_order_lines.supplier_id
+	toColumn: dim_suppliers.supplier_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship f8c5104a-9c55-5c1f-a7d2-c2b829e22991
+	fromColumn: fact_order_lines.department_id
+	toColumn: dim_departments.department_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship 943277ff-7530-51af-8b0c-b7967840fe56
+	fromColumn: fact_deliveries.supplier_id
+	toColumn: dim_suppliers.supplier_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship ce05d21c-5a90-5172-83f7-7f5efbff146c
+	fromColumn: fact_deliveries.department_id
+	toColumn: dim_departments.department_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship 615b9465-6812-54ed-8d6e-6549b5800320
+	fromColumn: fact_order_lines.material_id
+	toColumn: dim_materials.material_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship e04f7a9c-409a-5964-88fb-cae28e2f1ff3
+	fromColumn: fact_deliveries.material_id
+	toColumn: dim_materials.material_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship 3edd074f-5fee-507d-9866-f1feff53aee1
+	fromColumn: fact_orders.order_date
+	toColumn: dim_calendar.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship 9c798b11-265c-531d-afd2-b0adf5bae3b2
+	fromColumn: fact_order_lines.order_date
+	toColumn: dim_calendar.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship 10648060-d4b9-54c4-81b2-e7c6d76ce295
+	fromColumn: fact_deliveries.delivery_date
+	toColumn: dim_calendar.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship 7cb0c742-a582-52a8-a6c9-c7c55348d023
+	fromColumn: fact_budgets.month
+	toColumn: dim_calendar.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship 699368e7-d9aa-566a-8f82-992bd1ecafa8
+	fromColumn: fact_budgets.department_id
+	toColumn: dim_departments.department_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship 35729d9e-b806-57f2-9ce6-cf745cb2bafd
+	fromColumn: fact_orders.due_date
+	toColumn: dim_calendar.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: false
+
+relationship 89ec22bb-6d4d-5be7-905c-04a1b218b9c9
+	fromColumn: fact_order_lines.due_date
+	toColumn: dim_calendar.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: false
+
+relationship f19fc84b-3325-5314-a4b0-01b1b78263db
+	fromColumn: fact_deliveries.due_date
+	toColumn: dim_calendar.date_key
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: false
+
+relationship 676281ad-71cb-565b-b832-72123c8362a7
+	fromColumn: agg_material_portfolio.material_id
+	toColumn: dim_materials.material_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship 6fd59c4d-2da8-5316-b616-775b77896b60
+	fromColumn: agg_supplier_scorecard.supplier_id
+	toColumn: dim_suppliers.supplier_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+
+relationship a4d5188b-b5d3-5c31-a831-f82132a8b447
+	fromColumn: agg_quality_events.run_id
+	toColumn: dim_audit_runs.run_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection

@@ -1,0 +1,60 @@
+table dim_audit_runs
+
+	column run_id
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+		isKey
+
+	column started_at
+		dataType: dateTime
+		sourceColumn: started_at
+		summarizeBy: none
+		formatString: dd.MM.yyyy HH:mm
+
+	column finished_at
+		dataType: dateTime
+		sourceColumn: finished_at
+		summarizeBy: none
+		formatString: dd.MM.yyyy HH:mm
+
+	column status
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	column input_count
+		dataType: int64
+		sourceColumn: input_count
+		summarizeBy: none
+
+	column accepted_count
+		dataType: int64
+		sourceColumn: accepted_count
+		summarizeBy: none
+
+	column rejected_count
+		dataType: int64
+		sourceColumn: rejected_count
+		summarizeBy: none
+
+	column duplicate_count
+		dataType: int64
+		sourceColumn: duplicate_count
+		summarizeBy: none
+
+	column publication_state
+		dataType: string
+		sourceColumn: publication_state
+		summarizeBy: none
+
+	column is_current
+		dataType: boolean
+		sourceColumn: is_current
+		summarizeBy: none
+
+	partition dim_audit_runs = m
+		mode: import
+		source = LoadCsv("dim_audit_runs", {{"run_id", "text"}, {"started_at", "datetime"}, {"finished_at", "datetime"}, {"status", "text"}, {"input_count", "whole"}, {"accepted_count", "whole"}, {"rejected_count", "whole"}, {"duplicate_count", "whole"}, {"publication_state", "text"}, {"is_current", "logical"}})
+
+	annotation PBI_ResultType = Table

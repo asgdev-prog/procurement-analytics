@@ -1,0 +1,76 @@
+table dim_snapshot
+
+	column snapshot_id
+		dataType: string
+		sourceColumn: snapshot_id
+		summarizeBy: none
+		isKey
+
+	column run_id
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	column source_sha256
+		dataType: string
+		sourceColumn: source_sha256
+		summarizeBy: none
+
+	column published_at
+		dataType: dateTime
+		sourceColumn: published_at
+		summarizeBy: none
+		formatString: dd.MM.yyyy HH:mm
+
+	column observed_start
+		dataType: dateTime
+		sourceColumn: observed_start
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column observed_end
+		dataType: dateTime
+		sourceColumn: observed_end
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column export_start
+		dataType: dateTime
+		sourceColumn: export_start
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column export_end
+		dataType: dateTime
+		sourceColumn: export_end
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column classification_start
+		dataType: dateTime
+		sourceColumn: classification_start
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column classification_end
+		dataType: dateTime
+		sourceColumn: classification_end
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column score_as_of
+		dataType: dateTime
+		sourceColumn: score_as_of
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column export_scope
+		dataType: string
+		sourceColumn: export_scope
+		summarizeBy: none
+
+	partition dim_snapshot = m
+		mode: import
+		source = LoadCsv("dim_snapshot", {{"snapshot_id", "text"}, {"run_id", "text"}, {"source_sha256", "text"}, {"published_at", "datetime"}, {"observed_start", "date"}, {"observed_end", "date"}, {"export_start", "date"}, {"export_end", "date"}, {"classification_start", "date"}, {"classification_end", "date"}, {"score_as_of", "date"}, {"export_scope", "text"}})
+
+	annotation PBI_ResultType = Table

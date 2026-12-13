@@ -1,0 +1,18 @@
+table dim_units
+
+	column unit_code
+		dataType: string
+		sourceColumn: unit_code
+		summarizeBy: none
+		isKey
+
+	column name
+		dataType: string
+		sourceColumn: name
+		summarizeBy: none
+
+	partition dim_units = m
+		mode: import
+		source = LoadCsv("dim_units", {{"unit_code", "text"}, {"name", "text"}})
+
+	annotation PBI_ResultType = Table

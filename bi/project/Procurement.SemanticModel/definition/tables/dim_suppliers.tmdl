@@ -1,0 +1,23 @@
+table dim_suppliers
+
+	column supplier_id
+		dataType: int64
+		sourceColumn: supplier_id
+		summarizeBy: none
+		isKey
+
+	column name
+		dataType: string
+		sourceColumn: name
+		summarizeBy: none
+
+	column lead_days
+		dataType: int64
+		sourceColumn: lead_days
+		summarizeBy: none
+
+	partition dim_suppliers = m
+		mode: import
+		source = LoadCsv("dim_suppliers", {{"supplier_id", "whole"}, {"name", "text"}, {"lead_days", "whole"}})
+
+	annotation PBI_ResultType = Table

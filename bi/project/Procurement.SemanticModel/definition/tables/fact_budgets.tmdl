@@ -1,0 +1,29 @@
+table fact_budgets
+
+	column department_id
+		dataType: int64
+		sourceColumn: department_id
+		summarizeBy: none
+
+	column month
+		dataType: dateTime
+		sourceColumn: month
+		summarizeBy: none
+		formatString: dd.MM.yyyy
+
+	column plan_value
+		dataType: double
+		sourceColumn: plan_value
+		summarizeBy: none
+
+	column budget_ticks
+		dataType: int64
+		sourceColumn: budget_ticks
+		summarizeBy: none
+		isHidden
+
+	partition fact_budgets = m
+		mode: import
+		source = LoadCsv("fact_budgets", {{"department_id", "whole"}, {"month", "date"}, {"plan_value", "number"}, {"budget_ticks", "whole"}})
+
+	annotation PBI_ResultType = Table

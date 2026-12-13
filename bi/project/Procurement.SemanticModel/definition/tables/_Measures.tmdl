@@ -1,0 +1,657 @@
+table _Measures
+
+	measure 'Ordered Ticks' =
+			CALCULATE ( SUM ( fact_order_lines[ordered_ticks] ), KEEPFILTERS ( fact_order_lines[status] = "ACTIVE" ) )
+		formatString: #,0
+		displayFolder: Закупки\Служебные
+		isHidden
+
+	measure 'Ordered Amount' =
+			DIVIDE ( [Ordered Ticks], 100000 )
+		formatString: #,0.00 "₽";-#,0.00 "₽"
+		displayFolder: Закупки
+
+	measure 'Received Amount' =
+			DIVIDE ( SUM ( fact_deliveries[received_ticks] ), 100000 )
+		formatString: #,0.00 "₽";-#,0.00 "₽"
+		displayFolder: Закупки
+
+	measure 'Active Orders' =
+			IF (
+			    ISCROSSFILTERED ( dim_materials ),
+			    CALCULATE ( DISTINCTCOUNT ( fact_order_lines[order_id] ), KEEPFILTERS ( fact_order_lines[status] = "ACTIVE" ) ),
+			    CALCULATE ( COUNTROWS ( fact_orders ), KEEPFILTERS ( fact_orders[status] = "ACTIVE" ) )
+			)
+		formatString: #,0
+		displayFolder: Закупки
+
+	measure 'Active Order Lines' =
+			CALCULATE ( COUNTROWS ( fact_order_lines ), KEEPFILTERS ( fact_order_lines[status] = "ACTIVE" ) )
+		formatString: #,0
+		displayFolder: Закупки
+
+	measure 'Active Suppliers' =
+			IF (
+			    ISCROSSFILTERED ( dim_materials ),
+			    CALCULATE ( DISTINCTCOUNT ( fact_order_lines[supplier_id] ), KEEPFILTERS ( fact_order_lines[status] = "ACTIVE" ) ),
+			    CALCULATE ( DISTINCTCOUNT ( fact_orders[supplier_id] ), KEEPFILTERS ( fact_orders[status] = "ACTIVE" ) )
+			)
+		formatString: #,0
+		displayFolder: Закупки
+
+	measure 'Export Start' =
+			SELECTEDVALUE ( dim_snapshot[export_start] )
+		formatString: dd.MM.yyyy
+		displayFolder: Периоды\Служебные
+		isHidden
+
+	measure 'Export End' =
+			SELECTEDVALUE ( dim_snapshot[export_end] )
+		formatString: dd.MM.yyyy
+		displayFolder: Периоды\Служебные
+		isHidden
+
+	measure 'Observation Period' =
+			VAR FirstDay = MAX ( MIN ( dim_calendar[date_key] ), [Export Start] )
+			VAR LastDay = MIN ( MAX ( dim_calendar[date_key] ), [Export End] )
+			RETURN
+			    IF ( FirstDay <= LastDay, FORMAT ( FirstDay, "dd.MM.yyyy" ) & " – " & FORMAT ( LastDay, "dd.MM.yyyy" ) )
+		displayFolder: Периоды
+
+	measure 'Delivery Count' =
+			COUNTROWS ( fact_deliveries )
+		formatString: #,0
+		displayFolder: Исполнение
+
+	measure 'On-Time Delivery Count' =
+			IF ( [Delivery Count] > 0, COALESCE ( CALCULATE ( [Delivery Count], KEEPFILTERS ( fact_deliveries[on_time] = TRUE () ) ), 0 ) )
+		formatString: #,0
+		displayFolder: Исполнение
+
+	measure 'On-Time Delivery Rate' =
+			DIVIDE ( [On-Time Delivery Count], [Delivery Count] )
+		formatString: 0.00%
+		displayFolder: Исполнение
+
+	measure 'Due Order Lines' =
+			CALCULATE ( [Active Order Lines], KEEPFILTERS ( fact_order_lines[eligible_due_line] = TRUE () ) )
+		formatString: #,0
+		displayFolder: Исполнение
+
+	measure 'Fully On-Time Lines' =
+			IF ( [Due Order Lines] > 0, COALESCE (
+			    CALCULATE ( [Due Order Lines], KEEPFILTERS ( fact_order_lines[fulfilled_on_time] = TRUE () ) ), 0
+			) )
+		formatString: #,0
+		displayFolder: Исполнение
+
+	measure 'Fully On-Time Line Rate' =
+			DIVIDE ( [Fully On-Time Lines], [Due Order Lines] )
+		formatString: 0.00%
+		displayFolder: Исполнение
+
+	measure 'Fulfillment Rate' =
+			CALCULATE (
+			    AVERAGE ( fact_order_lines[fulfillment_ratio] ),
+			    KEEPFILTERS ( fact_order_lines[status] = "ACTIVE" ),
+			    KEEPFILTERS ( fact_order_lines[eligible_due_line] = TRUE () )
+			)
+		formatString: 0.00%
+		displayFolder: Исполнение
+
+	measure 'Average Delivery Delay' =
+			AVERAGE ( fact_deliveries[delay_days] )
+		formatString: 0.0
+		displayFolder: Исполнение
+
+	measure 'Median Delivery Delay' =
+			MEDIAN ( fact_deliveries[delay_days] )
+		formatString: 0.0
+		displayFolder: Исполнение
+
+	measure 'Price Anomaly Count' =
+			IF ( [Active Order Lines] > 0, COALESCE (
+			    CALCULATE ( [Active Order Lines], KEEPFILTERS ( fact_order_lines[is_price_anomaly] = TRUE () ) ), 0
+			) )
+		formatString: #,0
+		displayFolder: Цены
+
+	measure 'Price Anomaly Rate' =
+			DIVIDE ( [Price Anomaly Count], [Active Order Lines] )
+		formatString: 0.00%
+		displayFolder: Цены
+
+	measure 'Purchase Price Variance' =
+			DIVIDE ( SUM ( fact_order_lines[ppv_ticks] ), 100000 )
+		formatString: #,0.00 "₽";-#,0.00 "₽"
+		displayFolder: Цены
+
+	measure 'Absolute Net PPV' =
+			IF ( NOT ISBLANK ( [Purchase Price Variance] ), ABS ( [Purchase Price Variance] ) )
+		formatString: #,0.00 "₽"
+		displayFolder: Цены
+
+	measure 'Total Absolute Line PPV' =
+			DIVIDE (
+			    SUMX ( FILTER ( fact_order_lines, NOT ISBLANK ( fact_order_lines[ppv_ticks] ) ), ABS ( fact_order_lines[ppv_ticks] ) ),
+			    100000
+			)
+		formatString: #,0.00 "₽"
+		displayFolder: Цены
+
+	measure 'Price Observation Coverage' =
+			DIVIDE ( CALCULATE ( [Active Order Lines], KEEPFILTERS ( NOT ISBLANK ( fact_order_lines[reference_ticks] ) ) ), [Active Order Lines] )
+		formatString: 0.00%
+		displayFolder: Цены
+
+	measure 'Reference Amount' =
+			DIVIDE ( SUM ( fact_order_lines[reference_ticks] ), 100000 )
+		formatString: #,0.00 "₽";-#,0.00 "₽"
+		displayFolder: Цены
+
+	measure 'Weighted Reference Deviation' =
+			DIVIDE ( [Purchase Price Variance], [Reference Amount] )
+		formatString: 0.00%;-0.00%
+		displayFolder: Цены
+
+	measure 'Indicative Price Reserve' =
+			DIVIDE ( SUM ( fact_order_lines[reserve_ticks] ), 100000 )
+		formatString: #,0.00 "₽"
+		displayFolder: Цены
+
+	measure 'Ordered Quantity Milli' =
+			CALCULATE (
+			    SUM ( fact_order_lines[quantity_milli] ),
+			    KEEPFILTERS ( fact_order_lines[status] = "ACTIVE" )
+			)
+		formatString: #,0
+		displayFolder: Цены\Служебные
+		isHidden
+
+	measure 'Weighted Unit Price' =
+			IF ( HASONEVALUE ( dim_materials[material_id] ), DIVIDE ( [Ordered Ticks], 100 * [Ordered Quantity Milli] ) )
+		formatString: #,0.00 "₽"
+		displayFolder: Цены
+
+	measure 'Weighted Reference Price' =
+			VAR PricedQuantity = CALCULATE ( [Ordered Quantity Milli], KEEPFILTERS ( NOT ISBLANK ( fact_order_lines[reference_ticks] ) ) )
+			RETURN
+			    IF ( HASONEVALUE ( dim_materials[material_id] ), DIVIDE ( [Reference Amount] * 1000, PricedQuantity ) )
+		formatString: #,0.00 "₽"
+		displayFolder: Цены
+
+	measure 'Budget Context Valid' =
+			VAR FirstDay = [Export Start]
+			VAR LastDay = [Export End]
+			VAR SelectedDays = CALCULATE (
+			    COUNTROWS ( dim_calendar ),
+			    KEEPFILTERS ( DATESBETWEEN ( dim_calendar[date_key], FirstDay, LastDay ) )
+			)
+			VAR CalendarMonths = FILTER (
+			    VALUES ( dim_calendar[month_start] ),
+			    dim_calendar[month_start] <= LastDay && EOMONTH ( dim_calendar[month_start], 0 ) >= FirstDay
+			)
+			VAR DaysInFullMonths = SUMX ( CalendarMonths, DAY ( EOMONTH ( dim_calendar[month_start], 0 ) ) )
+			RETURN
+			    NOT ISCROSSFILTERED ( dim_suppliers ) && NOT ISCROSSFILTERED ( dim_materials )
+			        && SelectedDays > 0 && SelectedDays = DaysInFullMonths
+		formatString: 0
+		displayFolder: Бюджет\Служебные
+		isHidden
+
+	measure 'Budget Amount' =
+			IF ( [Budget Context Valid], DIVIDE ( SUM ( fact_budgets[budget_ticks] ), 100000 ) )
+		formatString: #,0.00 "₽"
+		displayFolder: Бюджет
+
+	measure 'Missing Budget Cells' =
+			VAR MonthsInScope = COUNTROWS (
+			    FILTER (
+			        VALUES ( dim_calendar[month_start] ),
+			        dim_calendar[month_start] >= [Export Start] && EOMONTH ( dim_calendar[month_start], 0 ) <= [Export End]
+			    )
+			)
+			VAR Departments = COUNTROWS ( VALUES ( dim_departments[department_id] ) )
+			RETURN
+			    IF ( [Budget Context Valid], MonthsInScope * Departments - COALESCE ( COUNTROWS ( fact_budgets ), 0 ) )
+		formatString: #,0
+		displayFolder: Бюджет
+
+	measure 'Budget Variance' =
+			VAR Plan = [Budget Amount]
+			RETURN
+			    IF ( NOT ISBLANK ( Plan ) && [Missing Budget Cells] = 0, COALESCE ( [Received Amount], 0 ) - Plan )
+		formatString: #,0.00 "₽";-#,0.00 "₽"
+		displayFolder: Бюджет
+
+	measure 'Budget Utilization' =
+			VAR Plan = [Budget Amount]
+			RETURN
+			    IF ( NOT ISBLANK ( Plan ) && [Missing Budget Cells] = 0, DIVIDE ( COALESCE ( [Received Amount], 0 ), Plan ) )
+		formatString: 0.00%
+		displayFolder: Бюджет
+
+	measure 'Cumulative Budget' =
+			VAR FirstDay = [Export Start]
+			VAR LastDay = MIN ( MAX ( dim_calendar[date_key] ), [Export End] )
+			VAR WindowDates = FILTER ( ALL ( dim_calendar ), dim_calendar[date_key] >= FirstDay && dim_calendar[date_key] <= LastDay )
+			VAR MissingPlans = CALCULATE ( [Missing Budget Cells], WindowDates )
+			RETURN
+			    IF ( [Budget Context Valid] && NOT ISBLANK ( MissingPlans ) && MissingPlans = 0, CALCULATE ( [Budget Amount], WindowDates ) )
+		formatString: #,0.00 "₽"
+		displayFolder: Бюджет
+
+	measure 'Cumulative Budget Variance' =
+			IF ( NOT ISBLANK ( [Cumulative Budget] ), COALESCE ( [Cumulative Received], 0 ) - [Cumulative Budget] )
+		formatString: #,0.00 "₽";-#,0.00 "₽"
+		displayFolder: Бюджет
+
+	measure 'Overspent Departments' =
+			IF ( [Budget Context Valid], COALESCE ( COUNTROWS ( FILTER ( VALUES ( dim_departments[department_id] ), [Budget Variance] > 0 ) ), 0 ) )
+		formatString: #,0
+		displayFolder: Бюджет
+
+	measure 'Cumulative Ordered' =
+			VAR FirstDay = [Export Start]
+			VAR LastDay = MIN ( MAX ( dim_calendar[date_key] ), [Export End] )
+			RETURN
+			    IF ( MIN ( dim_calendar[date_key] ) <= LastDay && LastDay >= FirstDay,
+			        CALCULATE ( [Ordered Amount], FILTER ( ALL ( dim_calendar ), dim_calendar[date_key] >= FirstDay && dim_calendar[date_key] <= LastDay ) )
+			    )
+		formatString: #,0.00 "₽"
+		displayFolder: Периоды
+
+	measure 'Cumulative Received' =
+			VAR FirstDay = [Export Start]
+			VAR LastDay = MIN ( MAX ( dim_calendar[date_key] ), [Export End] )
+			RETURN
+			    IF ( MIN ( dim_calendar[date_key] ) <= LastDay && LastDay >= FirstDay,
+			        CALCULATE ( [Received Amount], FILTER ( ALL ( dim_calendar ), dim_calendar[date_key] >= FirstDay && dim_calendar[date_key] <= LastDay ) )
+			    )
+		formatString: #,0.00 "₽"
+		displayFolder: Периоды
+
+	measure 'Ordered Amount MoM' =
+			VAR MonthStart = SELECTEDVALUE ( dim_calendar[month_start] )
+			VAR PrevStart = EDATE ( MonthStart, -1 )
+			VAR PreviousValue = CALCULATE ( [Ordered Amount], FILTER ( ALL ( dim_calendar ), dim_calendar[month_start] = PrevStart ) )
+			RETURN
+			    IF ( NOT ISBLANK ( MonthStart ) && PrevStart >= [Export Start] && EOMONTH ( MonthStart, 0 ) <= [Export End]
+			        && COUNTROWS ( dim_calendar ) = DAY ( EOMONTH ( MonthStart, 0 ) ),
+			        DIVIDE ( COALESCE ( [Ordered Amount], 0 ) - PreviousValue, PreviousValue ) )
+		formatString: 0.00%;-0.00%
+		displayFolder: Периоды
+
+	measure 'Received Amount MoM' =
+			VAR MonthStart = SELECTEDVALUE ( dim_calendar[month_start] )
+			VAR PrevStart = EDATE ( MonthStart, -1 )
+			VAR PreviousValue = CALCULATE ( [Received Amount], FILTER ( ALL ( dim_calendar ), dim_calendar[month_start] = PrevStart ) )
+			RETURN
+			    IF ( NOT ISBLANK ( MonthStart ) && PrevStart >= [Export Start] && EOMONTH ( MonthStart, 0 ) <= [Export End]
+			        && COUNTROWS ( dim_calendar ) = DAY ( EOMONTH ( MonthStart, 0 ) ),
+			        DIVIDE ( COALESCE ( [Received Amount], 0 ) - PreviousValue, PreviousValue ) )
+		formatString: 0.00%;-0.00%
+		displayFolder: Периоды
+
+	measure 'Comparable Prior Start' =
+			VAR FirstDay = MAX ( MIN ( dim_calendar[date_key] ), [Export Start] )
+			VAR LastDay = MIN ( MAX ( dim_calendar[date_key] ), [Export End] )
+			VAR SelectedDays = CALCULATE ( COUNTROWS ( dim_calendar ), KEEPFILTERS ( DATESBETWEEN ( dim_calendar[date_key], FirstDay, LastDay ) ) )
+			RETURN
+			    IF ( FirstDay <= LastDay && SelectedDays = INT ( LastDay - FirstDay ) + 1
+			        && EDATE ( FirstDay, -12 ) >= [Export Start], EDATE ( FirstDay, -12 ) )
+		formatString: dd.MM.yyyy
+		displayFolder: Периоды\Служебные
+		isHidden
+
+	measure 'Comparable Prior End' =
+			VAR LastDay = MIN ( MAX ( dim_calendar[date_key] ), [Export End] )
+			RETURN
+			    IF ( NOT ISBLANK ( [Comparable Prior Start] ),
+			        IF ( LastDay = EOMONTH ( LastDay, 0 ), EOMONTH ( LastDay, -12 ), EDATE ( LastDay, -12 ) )
+			    )
+		formatString: dd.MM.yyyy
+		displayFolder: Периоды\Служебные
+		isHidden
+
+	measure 'Ordered Amount Prior Year' =
+			VAR FirstDay = [Comparable Prior Start]
+			VAR LastDay = [Comparable Prior End]
+			RETURN
+			    IF ( NOT ISBLANK ( FirstDay ),
+			        CALCULATE ( [Ordered Amount], FILTER ( ALL ( dim_calendar ), dim_calendar[date_key] >= FirstDay && dim_calendar[date_key] <= LastDay ) )
+			    )
+		formatString: #,0.00 "₽"
+		displayFolder: Периоды
+
+	measure 'Received Amount Prior Year' =
+			VAR FirstDay = [Comparable Prior Start]
+			VAR LastDay = [Comparable Prior End]
+			RETURN
+			    IF ( NOT ISBLANK ( FirstDay ),
+			        CALCULATE ( [Received Amount], FILTER ( ALL ( dim_calendar ), dim_calendar[date_key] >= FirstDay && dim_calendar[date_key] <= LastDay ) )
+			    )
+		formatString: #,0.00 "₽"
+		displayFolder: Периоды
+
+	measure 'Ordered Amount YoY' =
+			VAR Prior = [Ordered Amount Prior Year]
+			RETURN DIVIDE ( COALESCE ( [Ordered Amount], 0 ) - Prior, Prior )
+		formatString: 0.00%;-0.00%
+		displayFolder: Периоды
+
+	measure 'Received Amount YoY' =
+			VAR Prior = [Received Amount Prior Year]
+			RETURN DIVIDE ( COALESCE ( [Received Amount], 0 ) - Prior, Prior )
+		formatString: 0.00%;-0.00%
+		displayFolder: Периоды
+
+	measure 'Rolling Average 3M' =
+			VAR MonthStart = SELECTEDVALUE ( dim_calendar[month_start] )
+			VAR FirstDay = EDATE ( MonthStart, -2 )
+			VAR LastDay = EOMONTH ( MonthStart, 0 )
+			RETURN
+			    IF ( NOT ISBLANK ( MonthStart ) && FirstDay >= [Export Start] && LastDay <= [Export End],
+			        DIVIDE ( COALESCE ( CALCULATE ( [Ordered Amount],
+			            FILTER ( ALL ( dim_calendar ), dim_calendar[date_key] >= FirstDay && dim_calendar[date_key] <= LastDay ) ), 0 ), 3 )
+			    )
+		formatString: #,0.00 "₽"
+		displayFolder: Периоды
+
+	measure 'Supplier Spend Share' =
+			DIVIDE ( [Ordered Ticks], CALCULATE ( [Ordered Ticks], REMOVEFILTERS ( dim_suppliers ) ) )
+		formatString: 0.00%
+		displayFolder: Поставщики
+
+	measure 'Top-1 Supplier Share' =
+			VAR Universe = CALCULATETABLE (
+			    ADDCOLUMNS ( VALUES ( dim_suppliers[supplier_id] ), "@spend", [Ordered Ticks] ), REMOVEFILTERS ( dim_suppliers )
+			)
+			VAR Winner = TOPN ( 1, FILTER ( Universe, [@spend] > 0 ), [@spend], DESC, dim_suppliers[supplier_id], ASC )
+			RETURN DIVIDE ( SUMX ( Winner, [@spend] ), SUMX ( Universe, [@spend] ) )
+		formatString: 0.00%
+		displayFolder: Поставщики
+
+	measure 'Top-5 Supplier Share' =
+			VAR Universe = CALCULATETABLE (
+			    ADDCOLUMNS ( VALUES ( dim_suppliers[supplier_id] ), "@spend", [Ordered Ticks] ), REMOVEFILTERS ( dim_suppliers )
+			)
+			VAR Leaders = TOPN ( 5, FILTER ( Universe, [@spend] > 0 ), [@spend], DESC, dim_suppliers[supplier_id], ASC )
+			RETURN DIVIDE ( SUMX ( Leaders, [@spend] ), SUMX ( Universe, [@spend] ) )
+		formatString: 0.00%
+		displayFolder: Поставщики
+
+	measure 'HHI' =
+			VAR Universe = CALCULATETABLE (
+			    ADDCOLUMNS ( VALUES ( dim_suppliers[supplier_id] ), "@spend", [Ordered Ticks] ), REMOVEFILTERS ( dim_suppliers )
+			)
+			VAR TotalSpend = SUMX ( Universe, [@spend] )
+			RETURN IF ( TotalSpend > 0, 10000 * SUMX ( Universe, POWER ( DIVIDE ( [@spend], TotalSpend ), 2 ) ) )
+		formatString: 0.00
+		displayFolder: Поставщики
+
+	measure 'Supplier Rank' =
+			VAR CurrentSpend = [Ordered Ticks]
+			VAR Universe = CALCULATETABLE (
+			    ADDCOLUMNS ( VALUES ( dim_suppliers[supplier_id] ), "@spend", [Ordered Ticks] ), REMOVEFILTERS ( dim_suppliers )
+			)
+			RETURN
+			    IF ( HASONEVALUE ( dim_suppliers[supplier_id] ) && CurrentSpend > 0,
+			        RANKX ( FILTER ( Universe, [@spend] > 0 ), [@spend], CurrentSpend, DESC, DENSE )
+			    )
+		formatString: 0
+		displayFolder: Поставщики
+
+	measure 'Supplier Score' =
+			IF ( HASONEVALUE ( dim_suppliers[supplier_id] ), SELECTEDVALUE ( agg_supplier_scorecard[score] ) )
+		formatString: 0.00
+		displayFolder: Поставщики\Снимок
+
+	measure 'Scorecard Period' =
+			VAR FirstDay = SELECTEDVALUE ( dim_snapshot[classification_start] )
+			VAR LastDay = SELECTEDVALUE ( dim_snapshot[score_as_of] )
+			RETURN IF ( NOT ISBLANK ( FirstDay ), FORMAT ( FirstDay, "dd.MM.yyyy" ) & " – " & FORMAT ( LastDay, "dd.MM.yyyy" ) )
+		displayFolder: Поставщики\Снимок
+
+	measure 'Material Spend Share' =
+			DIVIDE ( SUM ( agg_material_portfolio[ordered_ticks] ), CALCULATE ( SUM ( agg_material_portfolio[ordered_ticks] ), REMOVEFILTERS ( dim_materials ), REMOVEFILTERS ( dim_categories ), REMOVEFILTERS ( dim_units ), REMOVEFILTERS ( agg_material_portfolio ) ) )
+		formatString: 0.00%
+		displayFolder: Номенклатура\Снимок
+
+	measure 'Cumulative Spend Share' =
+			IF ( HASONEVALUE ( agg_material_portfolio[material_id] ), SELECTEDVALUE ( agg_material_portfolio[cumulative_share] ) )
+		formatString: 0.00%
+		displayFolder: Номенклатура\Снимок
+
+	measure 'ABC Class' =
+			IF ( HASONEVALUE ( agg_material_portfolio[material_id] ), SELECTEDVALUE ( agg_material_portfolio[abc] ) )
+		displayFolder: Номенклатура\Снимок
+
+	measure 'XYZ Class' =
+			IF ( HASONEVALUE ( agg_material_portfolio[material_id] ), SELECTEDVALUE ( agg_material_portfolio[xyz] ) )
+		displayFolder: Номенклатура\Снимок
+
+	measure 'ABC/XYZ Segment' =
+			IF ( HASONEVALUE ( agg_material_portfolio[material_id] ), SELECTEDVALUE ( agg_material_portfolio[abc_xyz] ) )
+		displayFolder: Номенклатура\Снимок
+
+	measure 'Portfolio Material Count' =
+			COUNTROWS ( agg_material_portfolio )
+		formatString: #,0
+		displayFolder: Номенклатура\Снимок
+
+	measure 'Portfolio Amount' =
+			DIVIDE ( SUM ( agg_material_portfolio[ordered_ticks] ), 100000 )
+		formatString: #,0.00 "₽"
+		displayFolder: Номенклатура\Снимок
+
+	measure 'Portfolio CV' =
+			IF ( HASONEVALUE ( agg_material_portfolio[material_id] ), SELECTEDVALUE ( agg_material_portfolio[coefficient_of_variation] ) )
+		formatString: 0.00
+		displayFolder: Номенклатура\Снимок
+
+	measure 'Portfolio History Status' =
+			SWITCH (
+			    SELECTEDVALUE ( agg_material_portfolio[xyz_exclusion] ),
+			    "insufficient_history", "Недостаточно истории",
+			    "zero_mean", "Нулевой спрос",
+			    BLANK ()
+			)
+		displayFolder: Номенклатура\Снимок
+
+	measure 'Portfolio Period' =
+			VAR FirstDay = SELECTEDVALUE ( dim_snapshot[classification_start] )
+			VAR LastDay = SELECTEDVALUE ( dim_snapshot[classification_end] )
+			RETURN IF ( NOT ISBLANK ( FirstDay ), FORMAT ( FirstDay, "dd.MM.yyyy" ) & " – " & FORMAT ( LastDay, "dd.MM.yyyy" ) )
+		displayFolder: Номенклатура\Снимок
+
+	measure 'Input Records' =
+			SUM ( dim_audit_runs[input_count] )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Accepted Records' =
+			SUM ( dim_audit_runs[accepted_count] )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Rejected Records' =
+			SUM ( dim_audit_runs[rejected_count] )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Acceptance Rate' =
+			DIVIDE ( [Accepted Records], [Accepted Records] + [Rejected Records] )
+		formatString: 0.00%
+		displayFolder: Аудит
+
+	measure 'Quality Event Count' =
+			SUM ( agg_quality_events[event_count] )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Error Count' =
+			CALCULATE ( [Quality Event Count], KEEPFILTERS ( agg_quality_events[severity] = "ERROR" ) )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Warning Count' =
+			CALCULATE ( [Quality Event Count], KEEPFILTERS ( agg_quality_events[severity] = "WARNING" ) )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Duplicate Count' =
+			SUM ( dim_audit_runs[duplicate_count] )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Last Successful ETL' =
+			CALCULATE ( MAX ( dim_audit_runs[finished_at] ), REMOVEFILTERS ( dim_audit_runs ), dim_audit_runs[status] = "succeeded" )
+		formatString: dd.MM.yyyy HH:mm
+		displayFolder: Аудит
+
+	measure 'Current Snapshot' =
+			SELECTEDVALUE ( dim_snapshot[snapshot_id] )
+		displayFolder: Аудит
+
+	measure 'Current Publication State' =
+			CALCULATE ( SELECTEDVALUE ( dim_audit_runs[publication_state] ), REMOVEFILTERS ( dim_audit_runs ), dim_audit_runs[is_current] = TRUE () )
+		displayFolder: Аудит
+
+	measure 'On-Time Target' =
+			SELECTEDVALUE ( bi_settings[on_time_target] )
+		formatString: 0.0%
+		displayFolder: Исполнение
+
+	measure 'On-Time Color' =
+			VAR Result = [On-Time Delivery Rate]
+			RETURN SWITCH ( TRUE (), ISBLANK ( Result ), "#64748B", Result >= [On-Time Target], "#24806E", "#A33A46" )
+		displayFolder: Исполнение\Служебные
+		isHidden
+
+	measure 'Full On-Time Color' =
+			VAR Result = [Fully On-Time Line Rate]
+			RETURN SWITCH ( TRUE (), ISBLANK ( Result ), "#64748B", Result >= [On-Time Target], "#24806E", "#A33A46" )
+		displayFolder: Исполнение\Служебные
+		isHidden
+
+	measure 'Supplier Score Color' =
+			VAR Result = [Supplier Score]
+			RETURN SWITCH ( TRUE (), ISBLANK ( Result ), "#64748B", Result >= 85, "#24806E", Result >= 65, "#725421", "#A33A46" )
+		displayFolder: Поставщики\Служебные
+		isHidden
+
+	measure 'Delay Color' =
+			VAR Result = [Average Delivery Delay]
+			RETURN SWITCH ( TRUE (), ISBLANK ( Result ), "#64748B", Result > 0, "#A33A46", "#425772" )
+		displayFolder: Исполнение\Служебные
+		isHidden
+
+	measure 'Median Delay Color' =
+			VAR Result = [Median Delivery Delay]
+			RETURN SWITCH ( TRUE (), ISBLANK ( Result ), "#64748B", Result > 0, "#A33A46", "#425772" )
+		displayFolder: Исполнение\Служебные
+		isHidden
+
+	measure 'Budget Color' =
+			SWITCH ( TRUE (), ISBLANK ( [Budget Variance] ), "#64748B", [Budget Variance] > 0, "#A33A46", "#425772" )
+		displayFolder: Бюджет\Служебные
+		isHidden
+
+	measure 'Missing Budget Color' =
+			IF ( [Missing Budget Cells] > 0, "#A33A46", "#425772" )
+		displayFolder: Бюджет\Служебные
+		isHidden
+
+	measure 'Overspent Color' =
+			IF ( [Overspent Departments] > 0, "#A33A46", "#425772" )
+		displayFolder: Бюджет\Служебные
+		isHidden
+
+	measure 'Matrix Material Count' =
+			COALESCE (
+			    CALCULATE (
+			        [Portfolio Material Count],
+			        KEEPFILTERS ( TREATAS ( VALUES ( abc_axis[class_key] ), agg_material_portfolio[abc] ) ),
+			        KEEPFILTERS ( TREATAS ( VALUES ( xyz_axis[class_key] ), agg_material_portfolio[xyz] ) )
+			    ), 0
+			)
+		formatString: #,0
+		displayFolder: Номенклатура
+
+	measure 'Unclassified Materials' =
+			COALESCE (
+			    COUNTROWS ( FILTER ( agg_material_portfolio, ISBLANK ( agg_material_portfolio[abc_xyz] ) ) ), 0
+			)
+		formatString: #,0
+		displayFolder: Номенклатура
+
+	measure 'Matrix Tone' =
+			SWITCH ( TRUE (), NOT ISINSCOPE ( abc_axis[class_key] ) || NOT ISINSCOPE ( xyz_axis[class_key] ), "#FFFFFF",
+			    [Matrix Material Count] = 0, "#F3F6FA", [Matrix Material Count] >= 25, "#C7DBEF", "#E1EDF8" )
+		displayFolder: Номенклатура\Служебные
+		isHidden
+
+	measure 'Current Input Records' =
+			CALCULATE ( [Input Records], REMOVEFILTERS ( dim_audit_runs ), dim_audit_runs[is_current] )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Current Accepted Records' =
+			CALCULATE ( [Accepted Records], REMOVEFILTERS ( dim_audit_runs ), dim_audit_runs[is_current] )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Current Rejected Records' =
+			CALCULATE ( [Rejected Records], REMOVEFILTERS ( dim_audit_runs ), dim_audit_runs[is_current] )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Current Acceptance Rate' =
+			DIVIDE ( [Current Accepted Records], [Current Accepted Records] + [Current Rejected Records] )
+		formatString: 0.00%
+		displayFolder: Аудит
+
+	measure 'Current Warning Count' =
+			CALCULATE ( [Warning Count], REMOVEFILTERS ( dim_audit_runs ), REMOVEFILTERS ( agg_quality_events ), dim_audit_runs[is_current] )
+		formatString: #,0
+		displayFolder: Аудит
+
+	measure 'Publication Label' =
+			SWITCH ( [Current Publication State], "published", "Опубликован", "blocked", "Заблокирован", "failed", "Ошибка", "running", "В работе", BLANK () )
+		displayFolder: Аудит
+
+	measure 'Event Severity Color' =
+			SWITCH ( SELECTEDVALUE ( agg_quality_events[severity] ), "ERROR", "#A33A46", "WARNING", "#A06A28", "INFO", "#5686A8", "#425772" )
+		displayFolder: Аудит\Служебные
+		isHidden
+
+	measure 'Ordered by Month' =
+			VAR MonthDate = SELECTEDVALUE ( dim_calendar[month_start] )
+			RETURN
+			    IF ( NOT ISBLANK ( MonthDate ) && MonthDate <= [Export End] && EOMONTH ( MonthDate, 0 ) >= [Export Start],
+			        COALESCE ( [Ordered Amount], 0 )
+			    )
+		formatString: #,0.00 "₽"
+		displayFolder: Периоды
+
+	measure 'Received by Month' =
+			VAR MonthDate = SELECTEDVALUE ( dim_calendar[month_start] )
+			RETURN
+			    IF ( NOT ISBLANK ( MonthDate ) && MonthDate <= [Export End] && EOMONTH ( MonthDate, 0 ) >= [Export Start],
+			        COALESCE ( [Received Amount], 0 )
+			    )
+		formatString: #,0.00 "₽"
+		displayFolder: Периоды
+
+	column measure_host
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: measure_host
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [measure_host = Int64.Type], {{0}})
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,53 @@
+table dim_calendar
+	dataCategory: Time
+
+	column date_key
+		dataType: dateTime
+		sourceColumn: date_key
+		summarizeBy: none
+		isKey
+		formatString: dd.MM.yyyy
+
+	column month_start
+		dataType: dateTime
+		sourceColumn: month_start
+		summarizeBy: none
+		formatString: MMM yyyy
+
+	column year
+		dataType: int64
+		sourceColumn: year
+		summarizeBy: none
+
+	column quarter
+		dataType: int64
+		sourceColumn: quarter
+		summarizeBy: none
+
+	column month_number
+		dataType: int64
+		sourceColumn: month_number
+		summarizeBy: none
+
+	column iso_weekday
+		dataType: int64
+		sourceColumn: iso_weekday
+		summarizeBy: none
+
+	column year_month
+		dataType: string
+		sourceColumn: year_month
+		summarizeBy: none
+		sortByColumn: year_month_key
+
+	column year_month_key
+		dataType: int64
+		sourceColumn: year_month_key
+		summarizeBy: none
+		isHidden
+
+	partition dim_calendar = m
+		mode: import
+		source = LoadCsv("dim_calendar", {{"date_key", "date"}, {"month_start", "date"}, {"year", "whole"}, {"quarter", "whole"}, {"month_number", "whole"}, {"iso_weekday", "whole"}, {"year_month", "text"}, {"year_month_key", "whole"}})
+
+	annotation PBI_ResultType = Table

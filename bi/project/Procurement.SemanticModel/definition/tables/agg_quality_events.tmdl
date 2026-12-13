@@ -1,0 +1,32 @@
+table agg_quality_events
+
+	column run_id
+		dataType: string
+		sourceColumn: run_id
+		summarizeBy: none
+
+	column entity
+		dataType: string
+		sourceColumn: entity
+		summarizeBy: none
+
+	column severity
+		dataType: string
+		sourceColumn: severity
+		summarizeBy: none
+
+	column code
+		dataType: string
+		sourceColumn: code
+		summarizeBy: none
+
+	column event_count
+		dataType: int64
+		sourceColumn: event_count
+		summarizeBy: none
+
+	partition agg_quality_events = m
+		mode: import
+		source = LoadCsv("agg_quality_events", {{"run_id", "text"}, {"entity", "text"}, {"severity", "text"}, {"code", "text"}, {"event_count", "whole"}})
+
+	annotation PBI_ResultType = Table

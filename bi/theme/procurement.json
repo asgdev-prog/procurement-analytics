@@ -1,0 +1,34 @@
+{
+  "name": "procurement.json",
+  "dataColors": ["#20466F", "#5686A8", "#24806E", "#A8BCCF", "#B6525A", "#7A8596"],
+  "background": "#FFFFFF",
+  "foreground": "#19324B",
+  "tableAccent": "#20466F",
+  "good": "#24806E",
+  "neutral": "#768698",
+  "bad": "#B6525A",
+  "maximum": "#D8EDE6",
+  "center": "#F5F7FA",
+  "minimum": "#F3D9DD",
+  "textClasses": {
+    "title": { "fontSize": 13, "fontFace": "Segoe UI Semibold", "color": "#19324B" },
+    "label": { "fontSize": 10, "fontFace": "Segoe UI", "color": "#425772" },
+    "callout": { "fontSize": 27, "fontFace": "Segoe UI Semibold", "color": "#19324B" },
+    "header": { "fontSize": 11, "fontFace": "Segoe UI Semibold", "color": "#19324B" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E0E7EF" } }, "radius": 6 }],
+        "dropShadow": [{ "show": false }],
+        "title": [{ "show": true, "fontSize": 13, "fontColor": { "solid": { "color": "#19324B" } } }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F3F6FA" } }, "transparency": 0 }]
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+model Model
+	culture: ru-RU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+	annotation PBI_QueryOrder = ["ExportFolder", "EmbeddedCsv", "LoadCsv", "dim_calendar", "dim_suppliers", "dim_categories", "dim_materials", "dim_departments", "dim_units", "fact_orders", "fact_order_lines", "fact_deliveries", "fact_budgets", "agg_material_portfolio", "agg_supplier_scorecard", "dim_audit_runs", "agg_quality_events", "dim_snapshot", "abc_axis", "xyz_axis", "bi_settings", "_Measures"]
+
+ref table dim_calendar
+ref table dim_suppliers
+ref table dim_categories
+ref table dim_materials
+ref table dim_departments
+ref table dim_units
+ref table fact_orders
+ref table fact_order_lines
+ref table fact_deliveries
+ref table fact_budgets
+ref table agg_material_portfolio
+ref table agg_supplier_scorecard
+ref table dim_audit_runs
+ref table agg_quality_events
+ref table dim_snapshot
+ref table abc_axis
+ref table xyz_axis
+ref table bi_settings
+ref table _Measures

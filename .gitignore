@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Procurement snapshots, local runtime, handoff archives and secrets
+/.local/
+/data/
+/artifacts/
+*.zip
+*.csv
+*.xlsx
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Power BI Desktop local cache and binary exports
+**/.pbi/
+*.abf
+*.pbix
+!bi/validation/reconciliation-*.csv
+!bi/validation/measure-coverage.csv
+!bi/validation/measure-smoke.csv
